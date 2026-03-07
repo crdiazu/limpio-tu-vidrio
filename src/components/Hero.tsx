@@ -1,4 +1,3 @@
-import React from 'react';
 import { ChevronDown, ShieldCheck, Clock, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 
