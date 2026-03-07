@@ -4,15 +4,18 @@ import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, useMot
 /**
  * WorkerScroller Component
  * 
- * Físicas completas de Péndulo Perfecto con tamaño de frames estandarizados.
+ * Físicas completas de Péndulo Perfecto.
+ * Animación binaria simple: Una foto para bajar, otra foto para subir.
  */
 
-// Eliminamos los frames desproporcionados (1 y 3) para mantener la estabilidad visual
-const VALID_FRAMES = [2, 4, 5, 6, 7];
+// Define cuáles imágenes quieres usar (por ejemplo, 4 para bajar y 6 para subir)
+const FRAME_DOWN = 4;
+const FRAME_UP = 6;
+const VALID_FRAMES = [FRAME_DOWN, FRAME_UP];
 
 const WorkerScroller = () => {
-  // --- SCROLL ANIMATION PARA Y (Deslizar por la cuerda) ---
-  const { scrollYProgress } = useScroll();
+  // --- SCROLL ANIMATION PARA Y (Deslizar por la cuerda) y DIRECCIÓN ---
+  const { scrollYProgress, scrollY } = useScroll();
   
   const smoothScroll = useSpring(scrollYProgress, {
     stiffness: 80,
@@ -23,16 +26,22 @@ const WorkerScroller = () => {
   // Movimiento en Y del operario a lo largo de la cuerda
   const scrollYPos = useTransform(smoothScroll, [0, 1], ['5vh', '75vh']);
   
-  // Mapeamos el progreso del scroll al índice del arreglo VALID_FRAMES
-  const frameIndex = useTransform(smoothScroll, [0, 1], [0, VALID_FRAMES.length - 1]);
-  const [currentFrame, setCurrentFrame] = useState(VALID_FRAMES[0]);
+  const [currentFrame, setCurrentFrame] = useState(FRAME_DOWN);
   
-  // Actualizamos la foto según el índice de nuestros frames válidos
-  useMotionValueEvent(frameIndex, "change", (latest) => {
-    const index = Math.max(0, Math.min(VALID_FRAMES.length - 1, Math.round(latest)));
-    const frame = VALID_FRAMES[index];
-    if (frame !== currentFrame) {
-      setCurrentFrame(frame);
+  // Detectar la dirección del scroll (arriba vs abajo)
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const previous = scrollY.getPrevious() || 0;
+    const diff = latest - previous;
+    
+    // Solo cambiar si el scroll ha sido de más de 2px para evitar temblores
+    if (Math.abs(diff) > 2) {
+      if (diff > 0) {
+        // Scrolleando hacia abajo
+        setCurrentFrame(FRAME_DOWN);
+      } else {
+        // Scrolleando hacia arriba
+        setCurrentFrame(FRAME_UP);
+      }
     }
   });
 
@@ -98,7 +107,7 @@ const WorkerScroller = () => {
         }}
       >
         <div className="w-14 h-24 md:w-32 md:h-56 relative opacity-90 md:opacity-100 mt-20 md:mt-0">
-          {/* CARGAMOS SOLO LOS FRAMES VALIDOS Y USAMOS CROSSFADE */}
+          {/* CARGAMOS SOLO LOS DOS FRAMES Y CAMBIAMOS DE FORMA SECA/RÁPIDA */}
           {VALID_FRAMES.map((frameNumber) => {
              const imgSrc = frameNumber === 1 
                ? `/operario_frames/Background.png` 
@@ -109,7 +118,7 @@ const WorkerScroller = () => {
                  key={frameNumber}
                  src={imgSrc} 
                  alt={`Operario fotograma ${frameNumber}`}
-                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-300 ease-in-out ${
+                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-150 ease-in-out ${
                    currentFrame === frameNumber ? 'opacity-100 z-10' : 'opacity-0 z-0'
                  }`} 
                />
