@@ -1,4 +1,4 @@
-import React from 'react';
+// No imports needed
 import { MessageCircle } from 'lucide-react';
 
 const FloatingWhatsApp = () => {
