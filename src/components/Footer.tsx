@@ -53,11 +53,11 @@ const Footer = () => {
               </li>
               <li className="flex items-center text-brand-light/80">
                 <Phone className="text-brand-orange mr-3 flex-shrink-0" size={20} />
-                <a href="tel:+56212345678" className="hover:text-brand-orange transition-colors">+56 2 1234 5678</a>
+                <a href="tel:+56949438288" className="hover:text-brand-orange transition-colors">+56 9 4943 8288</a>
               </li>
               <li className="flex items-center text-brand-light/80">
                 <Mail className="text-brand-orange mr-3 flex-shrink-0" size={20} />
-                <a href="mailto:contacto@limpiezaespecializada.cl" className="hover:text-brand-orange transition-colors">contacto@limpiezaespecializada.cl</a>
+                <a href="mailto:crdiazu@gmail.com" className="hover:text-brand-orange transition-colors">crdiazu@gmail.com</a>
               </li>
             </ul>
           </div>

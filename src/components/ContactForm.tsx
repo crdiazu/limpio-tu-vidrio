@@ -72,7 +72,7 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="text-brand-light font-bold mb-1">Teléfono / WhatsApp</h4>
-                    <p className="text-brand-light/70">+56 9 8765 4321</p>
+                    <p className="text-brand-light/70">+56 9 4943 8288</p>
                   </div>
                 </div>
 
@@ -82,7 +82,7 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="text-brand-light font-bold mb-1">Correo Electrónico</h4>
-                    <p className="text-brand-light/70">contacto@limpiotuvidrio.cl</p>
+                    <p className="text-brand-light/70">crdiazu@gmail.com</p>
                   </div>
                 </div>
 
@@ -158,7 +158,7 @@ const ContactForm = () => {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-brand-light focus:outline-none focus:border-brand-orange focus:ring-1 focus:ring-brand-orange transition-colors"
-                    placeholder="+56 9 1234 5678"
+                    placeholder="+56 9 4943 8288"
                   />
                 </div>
               </div>
