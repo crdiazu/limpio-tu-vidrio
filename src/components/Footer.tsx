@@ -49,15 +49,15 @@ const Footer = () => {
             <ul className="space-y-4 mt-4">
               <li className="flex items-start text-brand-light/80">
                 <MapPin className="text-brand-orange mr-3 mt-1 flex-shrink-0" size={20} />
-                <span>Santiago, Chile<br/>Av. Providencia 1234, Of. 56</span>
+                <span>Santiago, Chile</span>
               </li>
               <li className="flex items-center text-brand-light/80">
                 <Phone className="text-brand-orange mr-3 flex-shrink-0" size={20} />
-                <a href="tel:+56900000000" className="hover:text-brand-orange transition-colors">+56 9 0000 0000</a>
+                <a href="tel:+56212345678" className="hover:text-brand-orange transition-colors">+56 2 1234 5678</a>
               </li>
               <li className="flex items-center text-brand-light/80">
                 <Mail className="text-brand-orange mr-3 flex-shrink-0" size={20} />
-                <a href="mailto:hola@limpiotuvidrio.cl" className="hover:text-brand-orange transition-colors">hola@limpiotuvidrio.cl</a>
+                <a href="mailto:contacto@limpiezaespecializada.cl" className="hover:text-brand-orange transition-colors">contacto@limpiezaespecializada.cl</a>
               </li>
             </ul>
           </div>
