@@ -4,13 +4,16 @@ import { motion } from 'framer-motion';
 
 const Hero = () => {
   return (
-    <section id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-brand-blue pt-20">
+    <section id="inicio" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+      
+      {/* Subtle overlay over the background for better text readability */}
+      <div className="absolute inset-0 z-0 bg-brand-blue/30 backdrop-blur-[2px]"></div>
       
       {/* Background with abstract graphic elements evoking tall buildings */}
-      <div className="absolute inset-0 z-0 opacity-20">
+      <div className="absolute inset-0 z-0 opacity-20 pointer-events-none">
         <div className="absolute top-0 left-1/4 w-32 h-[120vh] bg-gradient-to-b from-brand-light/40 to-transparent skew-x-12" />
         <div className="absolute top-0 right-1/4 w-48 h-[120vh] bg-gradient-to-b from-brand-orange/20 to-transparent -skew-x-12" />
-        <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-black/80 to-transparent" />
+        <div className="absolute bottom-0 left-0 right-0 h-64 bg-gradient-to-t from-brand-blue/90 to-transparent" />
       </div>
 
       <div className="container mx-auto px-4 relative z-10 flex flex-col items-center text-center">

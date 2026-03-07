@@ -1,4 +1,3 @@
-import React from 'react';
 import Hero from './components/Hero';
 import WorkerScroller from './components/WorkerScroller';
 import Footer from './components/Footer';
@@ -6,8 +5,16 @@ import FloatingWhatsApp from './components/FloatingWhatsApp';
 
 function App() {
   return (
-    <div className="min-h-screen bg-brand-light text-brand-blue relative">
+    <div className="min-h-screen text-brand-blue relative">
       
+      {/* Fondo Fijo (Parallax Effect) usando la imagen proporcionada */}
+      <div 
+        className="fixed inset-0 z-[-2] bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url('/edificio_fondo.png')" }}
+      ></div>
+      {/* Overlay oscuro para legibilidad */}
+      <div className="fixed inset-0 z-[-1] bg-brand-blue/60 backdrop-blur-[1px]"></div>
+
       {/* 
         ====================================================
         COMPONENTE ESTRELLA: Operario animado en el Scroll
@@ -38,8 +45,8 @@ function App() {
         <Hero />
 
         {/* SECCIÓN 2: Servicios (Ejemplo largo para poder scrollear) */}
-        <section id="servicios" className="py-32 bg-white relative overflow-hidden">
-          <div className="container mx-auto px-4">
+        <section id="servicios" className="py-32 bg-white/95 backdrop-blur-md relative overflow-hidden border-t-4 border-brand-orange">
+          <div className="container mx-auto px-4 relative z-10">
             <div className="text-center mb-20">
               <h2 className="text-4xl md:text-5xl font-black text-brand-blue mb-4">NUESTROS SERVICIOS</h2>
               <div className="w-24 h-1 bg-brand-orange mx-auto"></div>
@@ -77,7 +84,7 @@ function App() {
         </section>
 
         {/* SECCIÓN 3: Galería/Proyectos */}
-        <section id="proyectos" className="py-32 bg-gray-50">
+        <section id="proyectos" className="py-32 bg-gray-50/95 backdrop-blur-md">
           <div className="container mx-auto px-4">
              <div className="flex flex-col md:flex-row justify-between items-end mb-16">
                <div>

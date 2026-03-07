@@ -1,74 +1,139 @@
-import React, { useRef, useEffect, useState } from 'react';
-import { motion, useScroll, useTransform, useSpring } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, useMotionValue, animate } from 'framer-motion';
 
 /**
  * WorkerScroller Component
  * 
- * Este componente crea el efecto premium de un operario "limpiando" 
- * o bajando a través de la pantalla mientras el usuario hace scroll.
+ * Anima los 7 frames del operario reaccionando al scroll de la página.
+ * Ocultamiento rápido lateral durante las transiciones para esconder cambios de frame.
+ * Escala un 50% menor y movimiento interactivo tope 25% hacia la derecha.
  */
 const WorkerScroller = () => {
-  // Rastrea el progreso del scroll de la página (de 0 a 1)
+  // --- SCROLL ANIMATION PARA FRAMES ---
   const { scrollYProgress } = useScroll();
   
-  // Añadimos un spring (efecto rebote/suavizado) para que el movimiento sea fluido y no rígido
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 100,
-    damping: 30,
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 80,
+    damping: 35,
     restDelta: 0.001
   });
 
-  // Mapeamos el progreso del scroll a la posición vertical (Y)
-  // Comienza en el tope de la pantalla (0vh) y baja hasta casi el final (85vh)
-  const yPos = useTransform(smoothProgress, [0, 1], ['5vh', '85vh']);
+  // Movimiento en Y: comienza cerca del top y baja
+  const scrollYPos = useTransform(smoothScroll, [0, 1], ['5vh', '70vh']);
   
-  // Podemos añadir una leve rotación simulando balanceo del arnés
-  const rotate = useTransform(
-    smoothProgress,
-    [0, 0.25, 0.5, 0.75, 1],
-    [0, 3, -2, 4, 0] // Grados de rotación
+  // Mapeamos el progreso del scroll a índice de los 7 frames
+  const frameIndex = useTransform(smoothScroll, [0, 1], [1, 7]);
+  
+  const [currentFrame, setCurrentFrame] = useState(1);
+  // Controlamos un offset temporal extra para "sacar" al personaje durante el cambio
+  const transitionOffsetX = useMotionValue(0);
+  
+  useMotionValueEvent(frameIndex, "change", (latest) => {
+    const frame = Math.max(1, Math.min(7, Math.round(latest)));
+    if (frame !== currentFrame) {
+      // Cuando hay un cambio de frame, hacemos una animación rápida:
+      // Salimos hacia la izquierda de la pantalla rápidamente, 
+      // cambiamos el frame (ya en render), y volvemos.
+      
+      const whipOut = async () => {
+        // Latigazo hacia afuera rápida (ej -200px)
+        await animate(transitionOffsetX, -200, { duration: 0.15, ease: "easeIn" });
+        // En este punto (afuera) se asienta el update de setState
+        setCurrentFrame(frame);
+        // Volver suavemente
+        await animate(transitionOffsetX, 0, { duration: 0.4, type: "spring", bounce: 0.3 });
+      };
+      
+      whipOut();
+    }
+  });
+
+  // --- MOUSE ANIMATION ---
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+
+  useEffect(() => {
+    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    mouseX.set(window.innerWidth / 2);
+    mouseY.set(window.innerHeight / 2);
+
+    const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    const handleMouseMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+    };
+
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMouseMove);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, [mouseX, mouseY]);
+
+  // Springs más libres para un balanceo
+  const smoothMouseX = useSpring(mouseX, { stiffness: 40, damping: 20 });
+  const smoothMouseY = useSpring(mouseY, { stiffness: 40, damping: 20 });
+
+  // Efecto X topeado a 25% de la pantalla
+  const maxTravel = (windowSize.width || 1000) * 0.25;
+  // Ratón a la izquierda mueve operario al centro/derecha.
+  // Pero lo limitamos a maxTravel.
+  const mouseXOffset = useTransform(smoothMouseX, [0, windowSize.width || 1000], [-30, maxTravel]);
+  const mouseYOffset = useTransform(smoothMouseY, [0, windowSize.height || 1000], [30, -30]);
+  
+  // Rotación
+  const rotate = useTransform(smoothMouseX, [0, windowSize.width || 1000], [-8, 12]);
+  
+  // Combinamos la posición x del mouse interactivo con el offset temporal de salida/latigazo (transitionOffsetX)
+  const combinedX = useTransform(
+    [mouseXOffset, transitionOffsetX], 
+    ([mouseOffset, transitionOffset]) => (mouseOffset as number) + (transitionOffset as number)
   );
 
   return (
     <motion.div
-      className="fixed left-4 md:left-12 lg:left-24 z-40 block"
+      // Pegado a la izquierda
+      className="fixed -left-4 md:left-2 lg:left-4 z-50 pointer-events-none"
       style={{
-        y: yPos,
+        top: scrollYPos,
+        x: combinedX,
+        y: mouseYOffset,
         rotate: rotate,
       }}
     >
-      <div className="relative group cursor-pointer drop-shadow-2xl">
+      <div className="relative flex flex-col items-center drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]">
         {/*
-          ZONA DE IMAGEN DEL OPERARIO
-          Aquí irá la imagen PNG sin fondo que el usuario proporcione.
-          Por ahora, mostraremos un placeholder estructurado.
+          CUERDAS DE SUSPENSIÓN - Proporciones a la mitad (3px)
         */}
-        <div className="w-24 h-48 md:w-32 md:h-64 rounded-full flex flex-col items-center justify-center relative transition-transform group-hover:scale-105 duration-300">
-           {/* Cuerdas (simulando que cuelga desde arriba) */}
-           <div className="absolute -top-screen left-1/2 w-0.5 bg-gray-400 h-[200vh] -translate-x-1/2 -z-10 shadow-sm" />
-           <div className="absolute -top-screen left-1/2 ml-2 w-px bg-gray-500 h-[200vh] -translate-x-1/2 -z-10 opacity-50" />
-           
-           {/* Placeholder Operario (Se reemplazará por la imagen real) */}
-           <div className="bg-brand-orange w-16 h-16 rounded-full flex items-center justify-center text-white mb-2 shadow-lg border-2 border-brand-blue">
-             Operario
-           </div>
-           <div className="bg-brand-blue w-20 h-24 rounded-lg shadow-xl relative overflow-hidden">
-             {/* Reflejo simulado del vidrio en el traje */}
-             <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/20 to-transparent -skew-x-12 translate-x-full animate-[shimmer_3s_infinite]" />
-           </div>
+        <div 
+          className="absolute bottom-[92%] left-[45%] w-[3px] h-[200vh] rounded-full" 
+          style={{
+            background: "repeating-linear-gradient(-45deg, #64748b, #64748b 3px, #334155 3px, #334155 6px)",
+            boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
+          }}
+        />
+        <div 
+          className="absolute bottom-[92%] left-[55%] w-[2px] h-[200vh] rounded-full" 
+          style={{
+            background: "repeating-linear-gradient(-45deg, #475569, #475569 2px, #1e293b 2px, #1e293b 4px)",
+            boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
+          }}
+        />
 
-           {/* Limpiacristales simulado */}
-           <div className="absolute top-1/2 -right-8 w-16 h-2 bg-gray-300 rotate-45 rounded shadow-sm" />
-           <div className="absolute top-1/2 -right-6 w-12 h-4 bg-brand-light-blue rotate-45 rounded-sm opacity-50" />
-           
-           {/* Efecto de gotas cayendo (puramente visual) */}
-           <div className="absolute -bottom-8 left-1/2 w-1 h-3 bg-blue-300/60 rounded-full animate-bounce delay-75" />
-           <div className="absolute -bottom-12 left-1/3 w-1 h-2 bg-blue-300/40 rounded-full animate-bounce delay-150" />
-        </div>
-        
-        {/* Tooltip on Hover */}
-        <div className="absolute left-full ml-4 top-1/2 -translate-y-1/2 bg-white/90 backdrop-blur-sm px-4 py-2 rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap text-brand-blue font-medium text-sm border border-gray-100 pointer-events-none">
-          Limpiando tus vistas...
+        {/* 
+          ZONA DE IMAGEN DEL OPERARIO (Mitad de tamaño)
+          Anterior: w-40 h-72 md:w-64 md:h-[28rem]
+          Nuevo: w-20 h-36 md:w-32 md:h-56
+        */}
+        <div className="w-20 h-36 md:w-32 md:h-56 relative">
+          <img 
+            src={currentFrame === 1 ? `/operario_frames/Background.png` : `/operario_frames/Background${currentFrame}.png`}
+            alt="Operario"
+            className="w-full h-full object-contain"
+          />
         </div>
       </div>
     </motion.div>
