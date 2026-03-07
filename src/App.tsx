@@ -2,6 +2,7 @@ import Hero from './components/Hero';
 import WorkerScroller from './components/WorkerScroller';
 import Footer from './components/Footer';
 import FloatingWhatsApp from './components/FloatingWhatsApp';
+import ContactForm from './components/ContactForm';
 
 function App() {
   return (
@@ -26,17 +27,18 @@ function App() {
       <header className="fixed top-0 w-full z-50 bg-brand-blue/90 backdrop-blur-md border-b border-white/10 transition-all duration-300">
         <div className="container mx-auto px-4 h-20 flex items-center justify-between">
           <div className="font-black text-2xl text-brand-light tracking-tighter">
-            LTV <span className="text-brand-orange">PRO</span>
+            LIMP<span className="text-brand-orange">VID</span>
           </div>
           <nav className="hidden md:flex space-x-8">
             <a href="#inicio" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Inicio</a>
             <a href="#servicios" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Servicios</a>
             <a href="#proyectos" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Proyectos</a>
+            <a href="#clientes" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Clientes</a>
             <a href="#contacto" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Contacto</a>
           </nav>
-          <button className="hidden md:block px-6 py-2 bg-brand-orange text-white font-bold rounded hover:bg-white hover:text-brand-orange transition-colors">
+          <a href="#contacto" className="hidden md:block px-6 py-2 bg-brand-orange text-white font-bold rounded hover:bg-white hover:text-brand-orange transition-colors">
             Cotizar
-          </button>
+          </a>
         </div>
       </header>
 
@@ -114,6 +116,32 @@ function App() {
              </div>
           </div>
         </section>
+
+        {/* SECCIÓN 4: Clientes */}
+        <section id="clientes" className="py-24 bg-white">
+          <div className="container mx-auto px-4 text-center">
+            <h2 className="text-3xl md:text-4xl font-black text-brand-blue mb-4">QUIENES CONFÍAN EN NOSOTROS</h2>
+            <div className="w-24 h-1 bg-brand-orange mx-auto mb-16"></div>
+            
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 opacity-60">
+              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
+                <span className="text-xl font-bold font-serif">HOTEL MARRIOTT</span>
+              </div>
+              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
+                <span className="text-xl font-bold tracking-widest">CLÍNICA INDISA</span>
+              </div>
+              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
+                <span className="text-xl font-bold tracking-tighter">PARQUE ARAUCO</span>
+              </div>
+              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
+                <span className="text-xl font-bold text-gray-800">CENCOSUD</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECCIÓN 5: Contacto (Formulario) */}
+        <ContactForm />
 
       </main>
 
