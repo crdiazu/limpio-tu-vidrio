@@ -4,12 +4,11 @@ import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, useMot
 /**
  * WorkerScroller Component
  * 
- * Anima los 7 frames del operario reaccionando al scroll de la página.
- * Ocultamiento rápido lateral durante las transiciones para esconder cambios de frame.
- * Escala un 50% menor y movimiento interactivo tope 25% hacia la derecha.
+ * Físicas reales de péndulo: el ancla ("la cuerda de arriba") está estática top-0, left-12%.
+ * Todo el contenedor oscila desde ese eje. El operario se desliza por su propia cuerda (scroll en Y).
  */
 const WorkerScroller = () => {
-  // --- SCROLL ANIMATION PARA FRAMES ---
+  // --- SCROLL ANIMATION PARA FRAMES Y ALTURA ---
   const { scrollYProgress } = useScroll();
   
   const smoothScroll = useSpring(scrollYProgress, {
@@ -18,50 +17,52 @@ const WorkerScroller = () => {
     restDelta: 0.001
   });
 
-  // Movimiento en Y: comienza cerca del top y baja
-  const scrollYPos = useTransform(smoothScroll, [0, 1], ['5vh', '70vh']);
+  // Movimiento en Y: se desliza por la cuerda (el eje dentro del péndulo)
+  const scrollYPos = useTransform(smoothScroll, [0, 1], ['5vh', '75vh']);
   
   // Mapeamos el progreso del scroll a índice de los 7 frames
   const frameIndex = useTransform(smoothScroll, [0, 1], [1, 7]);
   
   const [currentFrame, setCurrentFrame] = useState(1);
+
   // Controlamos un offset temporal extra para "sacar" al personaje durante el cambio
   const transitionOffsetX = useMotionValue(0);
   
   useMotionValueEvent(frameIndex, "change", (latest) => {
     const frame = Math.max(1, Math.min(7, Math.round(latest)));
     if (frame !== currentFrame) {
-      // Cuando hay un cambio de frame, hacemos una animación rápida:
-      // Salimos hacia la izquierda de la pantalla rápidamente, 
-      // cambiamos el frame (ya en render), y volvemos.
-      
       const whipOut = async () => {
-        // Latigazo hacia afuera rápida (ej -200px)
-        await animate(transitionOffsetX, -200, { duration: 0.15, ease: "easeIn" });
-        // En este punto (afuera) se asienta el update de setState
+        // En celulares no hacemos el latigazo lateral para no obstruir
+        const isMobile = window.innerWidth < 768;
+        if (!isMobile) {
+          // Latigazo rápido del ancla entera moviéndose fuera de pantalla
+          await animate(transitionOffsetX, -250, { duration: 0.15, ease: "easeIn" });
+        }
+        
         setCurrentFrame(frame);
-        // Volver suavemente
-        await animate(transitionOffsetX, 0, { duration: 0.4, type: "spring", bounce: 0.3 });
+        
+        if (!isMobile) {
+          // Volver suavemente
+          await animate(transitionOffsetX, 0, { duration: 0.4, type: "spring", bounce: 0.3 });
+        }
       };
       
       whipOut();
     }
   });
 
-  // --- MOUSE ANIMATION ---
+  // --- MOUSE ANIMATION (PÉNDULO) ---
   const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
   const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     setWindowSize({ width: window.innerWidth, height: window.innerHeight });
     mouseX.set(window.innerWidth / 2);
-    mouseY.set(window.innerHeight / 2);
 
     const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
     const handleMouseMove = (e: MouseEvent) => {
+      // Usamos solo X para calcular el empuje transversal
       mouseX.set(e.clientX);
-      mouseY.set(e.clientY);
     };
 
     window.addEventListener('resize', handleResize);
@@ -71,52 +72,48 @@ const WorkerScroller = () => {
       window.removeEventListener('resize', handleResize);
       window.removeEventListener('mousemove', handleMouseMove);
     };
-  }, [mouseX, mouseY]);
+  }, [mouseX]);
 
-  // Springs más libres para un balanceo
+  // Spring libre para un balanceo natural
   const smoothMouseX = useSpring(mouseX, { stiffness: 40, damping: 20 });
-  const smoothMouseY = useSpring(mouseY, { stiffness: 40, damping: 20 });
 
-  // Efecto X topeado a 25% de la pantalla
-  const maxTravel = (windowSize.width || 1000) * 0.25;
-  // Ratón a la izquierda mueve operario al centro/derecha.
-  // Pero lo limitamos a maxTravel.
-  const mouseXOffset = useTransform(smoothMouseX, [0, windowSize.width || 1000], [-30, maxTravel]);
-  const mouseYOffset = useTransform(smoothMouseY, [0, windowSize.height || 1000], [30, -30]);
-  
-  // Rotación
-  const rotate = useTransform(smoothMouseX, [0, windowSize.width || 1000], [-8, 12]);
-  
-  // Combinamos la posición x del mouse interactivo con el offset temporal de salida/latigazo (transitionOffsetX)
-  const combinedX = useTransform(
-    [mouseXOffset, transitionOffsetX], 
-    ([mouseOffset, transitionOffset]) => (mouseOffset as number) + (transitionOffset as number)
-  );
+  // PÉNDULO PURO: si el ratón va a la izq (0), rota a la derecha (12deg). 
+  // La cuerda NO se mueve en X lateralmente de forma forzada, orbita su eje (originY: 0)
+  const isMobileSize = windowSize.width < 768;
+  const maxAngle = isMobileSize ? 5 : 12; // Menos ángulo en celular para no tapar contenido
+  const rotate = useTransform(smoothMouseX, [0, windowSize.width || 1000], [maxAngle, -maxAngle]);
 
   return (
     <motion.div
-      // Pegado a la izquierda
-      className="fixed -left-4 md:left-2 lg:left-4 z-50 pointer-events-none"
+      // Contenedor ancla: Fijo, Ancho 0, alineado justo bajo el Logo, punto de rotación el borde superior.
+      // Se mueve enteramente en X en caso de la salida (whipOut) pero por lo demás es estático en X.
+      className="fixed top-0 left-[8%] md:left-[12%] z-50 pointer-events-none flex justify-center w-0 h-screen"
       style={{
-        top: scrollYPos,
-        x: combinedX,
-        y: mouseYOffset,
+        originY: 0, 
         rotate: rotate,
+        x: transitionOffsetX,
       }}
     >
-      <div className="relative flex flex-col items-center drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]">
+      <motion.div
+        className="relative flex flex-col items-center drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]"
+        style={{
+          y: scrollYPos,
+        }}
+      >
         {/*
-          CUERDAS DE SUSPENSIÓN - Proporciones a la mitad (3px)
+          CUERDAS DE SUSPENSIÓN - Dibujadas HACIA ARRIBA (bottom full o extendiéndose).
+          Dado que el ancestro y este `y` definen dónde está el operario, 
+          hacemos que crucen el pivotal Top 0 dibujándose muuuuuucho (300vh).
         */}
         <div 
-          className="absolute bottom-[92%] left-[45%] w-[3px] h-[200vh] rounded-full" 
+          className="absolute bottom-[92%] left-[48%] w-[1.5px] md:w-[3px] h-[300vh] rounded-full" 
           style={{
             background: "repeating-linear-gradient(-45deg, #64748b, #64748b 3px, #334155 3px, #334155 6px)",
             boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
           }}
         />
         <div 
-          className="absolute bottom-[92%] left-[55%] w-[2px] h-[200vh] rounded-full" 
+          className="absolute bottom-[92%] left-[52%] w-[1px] md:w-[2px] h-[300vh] rounded-full" 
           style={{
             background: "repeating-linear-gradient(-45deg, #475569, #475569 2px, #1e293b 2px, #1e293b 4px)",
             boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
@@ -124,18 +121,16 @@ const WorkerScroller = () => {
         />
 
         {/* 
-          ZONA DE IMAGEN DEL OPERARIO (Mitad de tamaño)
-          Anterior: w-40 h-72 md:w-64 md:h-[28rem]
-          Nuevo: w-20 h-36 md:w-32 md:h-56
+          ZONA DE IMAGEN DEL OPERARIO 
         */}
-        <div className="w-20 h-36 md:w-32 md:h-56 relative">
+        <div className="w-14 h-24 md:w-32 md:h-56 relative opacity-90 md:opacity-100">
           <img 
             src={currentFrame === 1 ? `/operario_frames/Background.png` : `/operario_frames/Background${currentFrame}.png`}
             alt="Operario"
             className="w-full h-full object-contain"
           />
         </div>
-      </div>
+      </motion.div>
     </motion.div>
   );
 };
