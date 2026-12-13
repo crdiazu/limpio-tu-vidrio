@@ -1,132 +1,209 @@
-import { useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, useSpring, useMotionValueEvent, useMotionValue } from 'framer-motion';
+import { useState, useEffect, useRef } from 'react';
+import {
+  motion,
+  useScroll,
+  useTransform,
+  useSpring,
+  useVelocity,
+  useMotionValueEvent,
+  useMotionValue,
+} from 'framer-motion';
 
 /**
  * WorkerScroller Component
- * 
- * Físicas completas de Péndulo Perfecto.
- * Animación binaria simple: Una foto para bajar, otra foto para subir.
+ *
+ * Simulación física realista de operario en altura:
+ * - Péndulo anclado al techo que responde al cursor y a la inercia del scroll.
+ * - Brisa ambiental suave cuando está suspendido (también visible en móvil).
+ * - Cambio dinámico de postura según dirección:
+ *   - Bajando (rappel): Frame 4
+ *   - Subiendo (ascenso por cuerda): Frame 3
+ *   - Detenido (trabajando en reposo): Frame 6
+ * - Efecto de tensión en las cuerdas y micro-rebote elástico al frenar.
  */
 
-// Define cuáles imágenes quieres usar (por ejemplo, 4 para bajar y 6 para subir)
+const FRAME_UP = 3;
 const FRAME_DOWN = 4;
-const FRAME_UP = 6;
-const VALID_FRAMES = [FRAME_DOWN, FRAME_UP];
+const FRAME_IDLE = 6;
+const ACTIVE_FRAMES = [FRAME_UP, FRAME_DOWN, FRAME_IDLE];
+
+const getFrameSrc = (frameNumber: number) =>
+  frameNumber === 1
+    ? '/operario_frames/Background.png'
+    : `/operario_frames/Background${frameNumber}.png`;
 
 const WorkerScroller = () => {
-  // --- SCROLL ANIMATION PARA Y (Deslizar por la cuerda) y DIRECCIÓN ---
+  // --- 1. PROGRESO Y VELOCIDAD DE SCROLL ---
   const { scrollYProgress, scrollY } = useScroll();
-  
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 35,
-    restDelta: 0.001
+
+  // Resorte principal para el desplazamiento vertical (sensación de peso real en la cuerda)
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 65,
+    damping: 22,
+    mass: 1.15,
+    restDelta: 0.0005,
   });
 
-  // Movimiento en Y del operario a lo largo de la cuerda
-  const scrollYPos = useTransform(smoothScroll, [0, 1], ['5vh', '75vh']);
-  
-  const [currentFrame, setCurrentFrame] = useState(FRAME_DOWN);
-  
-  // Detectar la dirección del scroll (arriba vs abajo)
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    const previous = scrollY.getPrevious() || 0;
+  // Posición vertical en pantalla (5vh arriba hasta 72vh abajo)
+  const workerY = useTransform(smoothProgress, [0, 1], ['5vh', '72vh']);
+
+  // Velocidad del scroll para físicas de inercia (inclinación y estiramiento de cuerda)
+  const scrollVelocity = useVelocity(scrollY);
+  const smoothVelocity = useSpring(scrollVelocity, {
+    stiffness: 120,
+    damping: 26,
+    mass: 0.8,
+  });
+
+  // Inclinación reactiva al acelerar o frenar el descenso/ascenso
+  const velocityTilt = useTransform(smoothVelocity, [-2500, 0, 2500], [-6, 0, 6]);
+  // Sutil efecto elástico en la cuerda (squash & stretch realista)
+  const velocityStretchY = useTransform(smoothVelocity, [-3000, 0, 3000], [0.97, 1, 1.035]);
+  // Desplazamiento sutil de textura de la cuerda al deslizar
+  const ropeTextureY = useTransform(smoothProgress, [0, 1], ['0px', '-24px']);
+
+  // --- 2. ESTADO DE POSTURA (SUBIENDO / BAJANDO / REPOSO) ---
+  const [currentFrame, setCurrentFrame] = useState<number>(FRAME_IDLE);
+  const idleTimeoutRef = useRef<number | null>(null);
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const previous = scrollY.getPrevious() ?? latest;
     const diff = latest - previous;
-    
-    // Solo cambiar si el scroll ha sido de más de 2px para evitar temblores
-    if (Math.abs(diff) > 2) {
-      if (diff > 0) {
-        // Scrolleando hacia abajo
-        setCurrentFrame(FRAME_DOWN);
-      } else {
-        // Scrolleando hacia arriba
-        setCurrentFrame(FRAME_UP);
+
+    if (Math.abs(diff) > 1.5) {
+      setCurrentFrame(diff > 0 ? FRAME_DOWN : FRAME_UP);
+
+      if (idleTimeoutRef.current !== null) {
+        window.clearTimeout(idleTimeoutRef.current);
       }
+      // Al detener el scroll, vuelve suavemente a postura neutra de trabajo
+      idleTimeoutRef.current = window.setTimeout(() => {
+        setCurrentFrame(FRAME_IDLE);
+      }, 380);
     }
   });
 
-  // --- MOUSE ANIMATION (PÉNDULO ROOT) ---
+  useEffect(() => {
+    return () => {
+      if (idleTimeoutRef.current !== null) {
+        window.clearTimeout(idleTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  // --- 3. PÉNDULO ANCLADO AL TECHO (CURSOR + RESPONSIVE) ---
   const mouseX = useMotionValue(0);
-  const [windowSize, setWindowSize] = useState({ width: 0, height: 0 });
+  const [windowWidth, setWindowWidth] = useState<number>(
+    typeof window !== 'undefined' ? window.innerWidth : 1200
+  );
 
   useEffect(() => {
-    setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    const updateSize = () => setWindowWidth(window.innerWidth);
+    updateSize();
     mouseX.set(window.innerWidth / 2);
 
-    const handleResize = () => setWindowSize({ width: window.innerWidth, height: window.innerHeight });
     const handleMouseMove = (e: MouseEvent) => {
       mouseX.set(e.clientX);
     };
 
-    window.addEventListener('resize', handleResize);
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('resize', updateSize);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     return () => {
-      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('resize', updateSize);
       window.removeEventListener('mousemove', handleMouseMove);
     };
   }, [mouseX]);
 
-  const smoothMouseX = useSpring(mouseX, { stiffness: 40, damping: 20 });
+  const smoothMouseX = useSpring(mouseX, {
+    stiffness: 35,
+    damping: 18,
+    mass: 1.2,
+  });
 
-  // PÉNDULO ANCLA RÍGIDA EN TECHO (originY: 0)
-  const isMobileSize = windowSize.width < 768;
-  const maxAngle = isMobileSize ? 5 : 12; 
-  const rotate = useTransform(smoothMouseX, [0, windowSize.width || 1000], [maxAngle, -maxAngle]);
+  const isMobile = windowWidth < 768;
+  const maxAngle = isMobile ? 4 : 9;
+  const pendulumRotate = useTransform(
+    smoothMouseX,
+    [0, windowWidth || 1200],
+    [maxAngle, -maxAngle]
+  );
 
   return (
     <motion.div
-      // PÉNDULO ANCLA: Siempre fijo en top-0. Cero traslación X, todo es solo ROTACIÓN base Techo.
+      // Péndulo principal anclado al techo (originY: 0)
       className="fixed top-0 left-[10%] md:left-[15%] z-50 pointer-events-none flex flex-col justify-start items-center w-0 h-[200vh]"
       style={{
-        originY: 0, 
-        rotate: rotate,
+        originY: 0,
+        rotate: pendulumRotate,
       }}
     >
-      {/* CUERDAS RÍGIDAS (Ancladas al techo) */}
-      <div 
-        className="absolute top-0 left-[-2px] w-[1.5px] md:w-[3px] h-[200vh] rounded-full" 
-        style={{
-          background: "repeating-linear-gradient(-45deg, #64748b, #64748b 3px, #334155 3px, #334155 6px)",
-          boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
-        }}
-      />
-      <div 
-        className="absolute top-0 left-[2px] w-[1px] md:w-[2px] h-[200vh] rounded-full" 
-        style={{
-          background: "repeating-linear-gradient(-45deg, #475569, #475569 2px, #1e293b 2px, #1e293b 4px)",
-          boxShadow: "inset 1px 0px 2px rgba(0,0,0,0.6)"
-        }}
-      />
-
-      {/* OPERARIO DESLIZANTE EN Y */}
+      {/* Balanceo ambiental continuo (brisa en altura, activo también en móvil) */}
       <motion.div
-        className="relative flex flex-col items-center drop-shadow-[0_15px_15px_rgba(0,0,0,0.5)]"
-        style={{
-          y: scrollYPos,
+        className="relative flex flex-col justify-start items-center w-0 h-[200vh]"
+        style={{ originY: 0 }}
+        animate={{ rotate: [-1.1, 1.1, -1.1] }}
+        transition={{
+          duration: 5.5,
+          repeat: Infinity,
+          ease: 'easeInOut',
         }}
       >
-        <div className="w-14 h-24 md:w-32 md:h-56 relative opacity-90 md:opacity-100 mt-20 md:mt-0">
-          {/* CARGAMOS SOLO LOS DOS FRAMES Y CAMBIAMOS DE FORMA SECA/RÁPIDA */}
-          {VALID_FRAMES.map((frameNumber) => {
-             const imgSrc = frameNumber === 1 
-               ? `/operario_frames/Background.png` 
-               : `/operario_frames/Background${frameNumber}.png`;
-               
-             return (
-               <img 
-                 key={frameNumber}
-                 src={imgSrc} 
-                 alt={`Operario fotograma ${frameNumber}`}
-                 className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-150 ease-in-out ${
-                   currentFrame === frameNumber ? 'opacity-100 z-10' : 'opacity-0 z-0'
-                 }`} 
-               />
-             );
-           })}
-        </div>
-      </motion.div>
+        {/* Cuerda principal y línea de vida */}
+        <motion.div
+          className="worker-rope-primary absolute top-0 left-[-2px] w-[1.5px] md:w-[3px] h-[200vh] rounded-full"
+          style={{ y: ropeTextureY }}
+        />
+        <motion.div
+          className="worker-rope-secondary absolute top-0 left-[2px] w-[1px] md:w-[2px] h-[200vh] rounded-full"
+          style={{ y: ropeTextureY }}
+        />
 
+        {/* Operario deslizante en eje Y con inercia de scroll */}
+        <motion.div
+          className="relative flex flex-col items-center drop-shadow-[0_18px_18px_rgba(0,0,0,0.45)]"
+          style={{
+            y: workerY,
+            rotate: velocityTilt,
+            scaleY: velocityStretchY,
+            originY: 0.15,
+          }}
+        >
+          {/* Micro-flotación orgánica en suspensión */}
+          <motion.div
+            className="w-16 h-28 md:w-32 md:h-56 relative opacity-95 md:opacity-100 mt-16 md:mt-0"
+            animate={{ y: [0, -4, 0] }}
+            transition={{
+              duration: 3.4,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+          >
+            {ACTIVE_FRAMES.map((frameNumber) => {
+              const isActive = currentFrame === frameNumber;
+              return (
+                <motion.img
+                  key={frameNumber}
+                  src={getFrameSrc(frameNumber)}
+                  alt={`Operario en altura fotograma ${frameNumber}`}
+                  initial={false}
+                  animate={{
+                    opacity: isActive ? 1 : 0,
+                    scale: isActive ? 1 : 0.97,
+                  }}
+                  transition={{
+                    duration: 0.22,
+                    ease: 'easeOut',
+                  }}
+                  className={`absolute inset-0 w-full h-full object-contain select-none ${
+                    isActive ? 'z-10' : 'z-0'
+                  }`}
+                />
+              );
+            })}
+          </motion.div>
+        </motion.div>
+      </motion.div>
     </motion.div>
   );
 };

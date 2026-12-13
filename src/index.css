@@ -31,3 +31,26 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #01BAEF;
 }
+
+/* Cuerdas trenzadas para el operario en altura */
+.worker-rope-primary {
+  background: repeating-linear-gradient(
+    -45deg,
+    #94a3b8,
+    #94a3b8 3px,
+    #334155 3px,
+    #334155 6px
+  );
+  box-shadow: inset 1px 0 2px rgba(0, 0, 0, 0.55), 0 0 6px rgba(15, 23, 42, 0.25);
+}
+
+.worker-rope-secondary {
+  background: repeating-linear-gradient(
+    -45deg,
+    #64748b,
+    #64748b 2px,
+    #1e293b 2px,
+    #1e293b 4px
+  );
+  box-shadow: inset 1px 0 2px rgba(0, 0, 0, 0.55);
+}
