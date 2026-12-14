@@ -57,18 +57,33 @@ const Footer = () => {
               </li>
               <li className="flex items-center text-brand-light/80">
                 <Mail className="text-brand-orange mr-3 flex-shrink-0" size={20} />
-                <a href="mailto:crdiazu@gmail.com" className="hover:text-brand-orange transition-colors">crdiazu@gmail.com</a>
+                <a href="mailto:info@marketingcloud.cl" className="hover:text-brand-orange transition-colors">info@limpiotuvidrio.cl</a>
               </li>
             </ul>
           </div>
         </div>
 
         {/* Bottom Bar */}
-        <div className="border-t border-brand-light/10 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center text-sm text-brand-light/60">
-          <p>© {new Date().getFullYear()} Limpio Tu Vidrio SPA. Todos los derechos reservados.</p>
-          <div className="flex space-x-6 mt-4 md:mt-0">
-            <a href="#" className="hover:text-brand-light transition-colors">Políticas de Privacidad</a>
-            <a href="#" className="hover:text-brand-light transition-colors">Términos y Condiciones</a>
+        <div className="border-t border-brand-light/10 pt-8 mt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-brand-light/60">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center md:text-left">
+            <p>© {new Date().getFullYear()} Limpio Tu Vidrio SPA. Todos los derechos reservados.</p>
+            <span className="hidden sm:inline text-brand-light/30">|</span>
+            <p>
+              Desarrollado por{' '}
+              <a
+                href="https://marketingcloud.cl"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-orange hover:underline font-medium"
+              >
+                Marketing Cloud para Pymes
+              </a>
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-6">
+            <a href="https://marketingcloud.cl" target="_blank" rel="noopener noreferrer" className="hover:text-brand-light transition-colors">Marketing Cloud</a>
+            <a href="#servicios" className="hover:text-brand-light transition-colors">Servicios</a>
+            <a href="#contacto" className="hover:text-brand-light transition-colors">Cotizar</a>
           </div>
         </div>
       </div>

@@ -32,8 +32,8 @@ function App() {
           <nav className="hidden md:flex space-x-8">
             <a href="#inicio" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Inicio</a>
             <a href="#servicios" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Servicios</a>
-            <a href="#proyectos" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Proyectos</a>
-            <a href="#clientes" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Clientes</a>
+            <a href="#testimonios" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Casos de Éxito</a>
+            <a href="#blog" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Blog</a>
             <a href="#contacto" className="text-brand-light hover:text-brand-orange font-medium transition-colors">Contacto</a>
           </nav>
           <a href="#contacto" className="hidden md:block px-6 py-2 bg-brand-orange text-white font-bold rounded hover:bg-white hover:text-brand-orange transition-colors">
@@ -211,51 +211,46 @@ function App() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="p-8 border border-gray-100 rounded-3xl hover:border-brand-orange/50 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 bg-brand-orange/10 rounded-2xl flex items-center justify-center mb-6 text-brand-orange">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+              <div className="rounded-3xl border border-gray-100 overflow-hidden bg-white hover:border-brand-orange/50 hover:shadow-lg transition-all group flex flex-col">
+                <div className="h-48 overflow-hidden relative">
+                  <img
+                    src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&q=80&w=800"
+                    alt="Mantenimiento Preventivo en Edificios"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                <h4 className="text-xl font-bold text-brand-blue mb-3">Mantenimiento Preventivo</h4>
-                <p className="text-gray-600 text-sm leading-relaxed">El mantenimiento regular de sus instalaciones no solo prolonga la vida útil de las estructuras, sino que también previene costos elevados por reparaciones inesperadas.</p>
+                <div className="p-8">
+                  <h4 className="text-xl font-bold text-brand-blue mb-3">Mantenimiento Preventivo</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">El mantenimiento regular de sus instalaciones no solo prolonga la vida útil de las estructuras, sino que también previene costos elevados por reparaciones inesperadas.</p>
+                </div>
               </div>
 
-              <div className="p-8 border border-brand-blue/10 rounded-3xl bg-brand-blue/5 hover:bg-brand-blue/10 transition-all">
-                <div className="w-12 h-12 bg-brand-blue/20 rounded-2xl flex items-center justify-center mb-6 text-brand-blue">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+              <div className="rounded-3xl border border-brand-blue/10 overflow-hidden bg-brand-blue/5 hover:bg-brand-blue/10 hover:shadow-lg transition-all group flex flex-col">
+                <div className="h-48 overflow-hidden relative">
+                  <img
+                    src="https://images.unsplash.com/photo-1527515637462-cff94eecc1ac?auto=format&fit=crop&q=80&w=800"
+                    alt="Limpieza Profesional de Cristales"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                <h4 className="text-xl font-bold text-brand-blue mb-3">Limpieza Profesional</h4>
-                <p className="text-gray-600 text-sm leading-relaxed">Una limpieza realizada por profesionales garantiza la eliminación de contaminantes que pueden afectar la salud y el bienestar de los ocupantes, mejorando la apariencia.</p>
+                <div className="p-8">
+                  <h4 className="text-xl font-bold text-brand-blue mb-3">Limpieza Profesional</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">Una limpieza realizada por profesionales garantiza la eliminación de contaminantes que pueden afectar la salud y el bienestar de los ocupantes, mejorando la apariencia.</p>
+                </div>
               </div>
 
-              <div className="p-8 border border-gray-100 rounded-3xl hover:border-brand-orange/50 hover:shadow-lg transition-all">
-                <div className="w-12 h-12 bg-brand-orange/10 rounded-2xl flex items-center justify-center mb-6 text-brand-orange">
-                  <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+              <div className="rounded-3xl border border-gray-100 overflow-hidden bg-white hover:border-brand-orange/50 hover:shadow-lg transition-all group flex flex-col">
+                <div className="h-48 overflow-hidden relative">
+                  <img
+                    src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=800"
+                    alt="Cuidado de Propiedades y Fachadas"
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
                 </div>
-                <h4 className="text-xl font-bold text-brand-blue mb-3">Cuidado de Propiedades</h4>
-                <p className="text-gray-600 text-sm leading-relaxed">Recomendaciones prácticas para mantener sus instalaciones en óptimas condiciones, identificando señales de desgaste que requieren atención especializada.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* SECCIÓN 4: Clientes */}
-        <section id="clientes" className="py-24 bg-white">
-          <div className="container mx-auto px-4 text-center">
-            <h2 className="text-3xl md:text-4xl font-black text-brand-blue mb-4">QUIENES CONFÍAN EN NOSOTROS</h2>
-            <div className="w-24 h-1 bg-brand-orange mx-auto mb-16"></div>
-            
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-8 opacity-60">
-              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
-                <span className="text-xl font-bold font-serif">HOTEL MARRIOTT</span>
-              </div>
-              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
-                <span className="text-xl font-bold tracking-widest">CLÍNICA INDISA</span>
-              </div>
-              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
-                <span className="text-xl font-bold tracking-tighter">PARQUE ARAUCO</span>
-              </div>
-              <div className="h-16 flex items-center justify-center monochrome hover:grayscale-0 transition-all duration-300">
-                <span className="text-xl font-bold text-gray-800">CENCOSUD</span>
+                <div className="p-8">
+                  <h4 className="text-xl font-bold text-brand-blue mb-3">Cuidado de Propiedades</h4>
+                  <p className="text-gray-600 text-sm leading-relaxed">Recomendaciones prácticas para mantener sus instalaciones en óptimas condiciones, identificando señales de desgaste que requieren atención especializada.</p>
+                </div>
               </div>
             </div>
           </div>

@@ -50,7 +50,7 @@ const ContactForm = () => {
             viewport={{ once: true }}
             className="text-4xl md:text-5xl font-black text-brand-light mb-4"
           >
-            CONTIZA TU PROYECTO
+            COTIZA TU PROYECTO
           </motion.h2>
           <div className="w-24 h-1 bg-brand-orange mx-auto mb-6"></div>
           <p className="text-brand-light/80 max-w-2xl mx-auto text-lg">
@@ -82,7 +82,7 @@ const ContactForm = () => {
                   </div>
                   <div>
                     <h4 className="text-brand-light font-bold mb-1">Correo Electrónico</h4>
-                    <p className="text-brand-light/70">crdiazu@gmail.com</p>
+                    <a href="mailto:info@marketingcloud.cl" className="text-brand-light/70 hover:text-brand-orange transition-colors">info@limpiotuvidrio.cl</a>
                   </div>
                 </div>
 

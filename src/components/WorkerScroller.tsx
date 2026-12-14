@@ -132,7 +132,7 @@ const WorkerScroller = () => {
   return (
     <motion.div
       // Péndulo principal anclado al techo (originY: 0)
-      className="fixed top-0 left-[10%] md:left-[15%] z-50 pointer-events-none flex flex-col justify-start items-center w-0 h-[200vh]"
+      className="fixed top-0 left-[6%] md:left-[12%] z-40 pointer-events-none flex flex-col justify-start items-center w-0 h-[200vh]"
       style={{
         originY: 0,
         rotate: pendulumRotate,
@@ -149,6 +149,8 @@ const WorkerScroller = () => {
           ease: 'easeInOut',
         }}
       >
+        {/* Anclaje superior metálico */}
+        <div className="absolute top-[74px] w-3 h-3 rounded-full border-2 border-slate-400 bg-slate-800 shadow-md z-20" />
         {/* Cuerda principal y línea de vida */}
         <motion.div
           className="worker-rope-primary absolute top-0 left-[-2px] w-[1.5px] md:w-[3px] h-[200vh] rounded-full"
